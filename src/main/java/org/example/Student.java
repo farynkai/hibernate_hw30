@@ -1,6 +1,7 @@
 package org.example;
 
 import jakarta.persistence.*;
+import org.hibernate.annotations.NaturalId;
 
 import java.util.HashSet;
 import java.util.Objects;
@@ -19,6 +20,7 @@ public class Student {
     @Column(name = "last_name", nullable = false)
     private String lastName;
 
+    @NaturalId
     @Column(name = "email", nullable = false, unique = true)
     private String email;
 
@@ -79,17 +81,22 @@ public class Student {
 
     @Override
     public boolean equals(Object o) {
-        if (this == o) return true;
-        if (o == null || getClass() != o.getClass()) return false;
+        if (this == o) {
+            return true;
+        }
+
+        if (!(o instanceof Student)) {
+            return false;
+        }
 
         Student student = (Student) o;
 
-        return Objects.equals(id, student.id);
+        return Objects.equals(email, student.getEmail());
     }
 
     @Override
     public int hashCode() {
-        return id != null ? id.hashCode() : 0;
+        return Objects.hash(email);
     }
 
     @Override

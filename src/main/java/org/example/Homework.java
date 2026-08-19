@@ -3,7 +3,6 @@ package org.example;
 import jakarta.persistence.*;
 
 import java.time.LocalDate;
-import java.util.Objects;
 
 @Entity
 @Table(name = "homework")
@@ -21,7 +20,7 @@ public class Homework {
     @Column(name = "mark", nullable = false)
     private int mark;
 
-    @ManyToOne(fetch = FetchType.LAZY)
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "student_id", nullable = false)
     private Student student;
 
@@ -69,17 +68,22 @@ public class Homework {
 
     @Override
     public boolean equals(Object o) {
-        if (this == o) return true;
-        if (o == null || getClass() != o.getClass()) return false;
+        if (this == o) {
+            return true;
+        }
 
-        Homework account = (Homework) o;
+        if (!(o instanceof Homework)) {
+            return false;
+        }
 
-        return Objects.equals(id, account.id);
+        Homework homework = (Homework) o;
+
+        return id != null && id.equals(homework.getId());
     }
 
     @Override
     public int hashCode() {
-        return id != null ? id.hashCode() : 0;
+        return getClass().hashCode();
     }
 
     @Override

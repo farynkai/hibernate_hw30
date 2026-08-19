@@ -3,6 +3,7 @@ package org.example;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.EntityManagerFactory;
 import jakarta.persistence.EntityTransaction;
+import jakarta.persistence.NoResultException;
 
 import java.util.List;
 
@@ -44,16 +45,16 @@ public class StudentDaoImpl implements GenericDao<Student, Long> {
     @Override
     public Student findByEmail(String email) {
         try (EntityManager em = emf.createEntityManager()) {
-            try {
-                return em.createQuery(
-                        "select s from Student s where s.email = :email", Student.class)
-                        .setParameter("email", email)
-                        .getResultStream()
-                        .findFirst()
-                        .orElse(null);
-            } catch (Exception ex) {
-                throw new StudentDaoException("Cannot find student by email %s".formatted(email), ex);
-            }
+            return em.createQuery(
+                            "select s from Student s where s.email = :email", Student.class)
+                    .setParameter("email", email)
+                    .getSingleResult();
+        } catch (NoResultException ex) {
+            throw new StudentDaoException(
+                    "Student with email %s was not found".formatted(email), ex);
+        } catch (Exception ex) {
+            throw new StudentDaoException(
+                    "Cannot find student by email %s".formatted(email), ex);
         }
     }
 
